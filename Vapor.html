@@ -1,275 +1,186 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>VAPOR·FM</title>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120826">
+<title>VAPOR·FM — Music Player</title>
 <style>
-:root{--bg:#120826;--bg2:#1d0b3d;--pink:#ff71ce;--cyan:#01cdfe;--green:#05ffa1;--purple:#b967ff;--yellow:#fffb96;--text:#f6e9ff;--dim:#a88fd0;--card:rgba(255,255,255,.06);color-scheme:dark}
+:root{
+ --bg:#120826;--bg2:#1d0b3d;--pink:#ff71ce;--cyan:#01cdfe;--green:#05ffa1;
+ --purple:#b967ff;--yellow:#fffb96;--text:#f6e9ff;--dim:#a88fd0;
+ --card:rgba(255,255,255,.07);--line:rgba(185,103,255,.28);
+ --radius:18px;color-scheme:dark
+}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{background:linear-gradient(180deg,var(--bg),var(--bg2) 60%,#3a0f55) fixed;color:var(--text);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;overflow:hidden}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-svg.f{fill:currentColor;stroke:none}
-.app{display:grid;grid-template-columns:230px 1fr;grid-template-rows:1fr 96px;height:100%}
-aside{padding:22px 16px;border-right:1px solid rgba(185,103,255,.3);background:rgba(10,4,24,.55);display:flex;flex-direction:column;gap:6px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.18em;font-size:1.1rem;margin-bottom:18px;background:linear-gradient(90deg,var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
-.logo svg{stroke:var(--pink)}
-.nav{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:var(--dim);text-align:left;width:100%}
-.nav:hover{color:var(--text);background:var(--card)}
-.nav.on{color:var(--pink);background:rgba(255,113,206,.12);box-shadow:inset 3px 0 var(--pink)}
-.credit{margin-top:auto;font-size:.72rem;color:var(--dim)}
-main{overflow-y:auto;padding:20px 26px 30px;position:relative}
-.top{display:flex;gap:12px;align-items:center;margin-bottom:18px}
-.sbox{flex:1;max-width:440px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--purple);border-radius:999px;padding:0 16px;color:var(--dim)}
-.sbox:focus-within{border-color:var(--cyan);box-shadow:0 0 14px rgba(1,205,254,.5)}
-.sbox input{flex:1;background:none;border:0;outline:0;color:var(--text);padding:11px 0;font-size:1rem;min-width:0}
-h2{font-size:1.15rem;letter-spacing:.12em;color:var(--cyan);margin:6px 0 12px;display:flex;align-items:center;gap:10px}
-.hero{display:flex;gap:20px;align-items:center;padding:22px;border-radius:20px;margin-bottom:18px;background:linear-gradient(135deg,rgba(255,113,206,.3),rgba(1,205,254,.22));border:1px solid rgba(255,255,255,.15)}
-.hero .art{width:130px;height:130px;border-radius:14px;box-shadow:0 0 30px rgba(255,113,206,.5)}
-.hero small{color:var(--green);letter-spacing:.2em}
-.hero h1{font-size:1.7rem;margin:4px 0}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;background:linear-gradient(135deg,var(--pink),var(--purple));font-weight:700;margin-top:10px;box-shadow:0 0 16px rgba(255,113,206,.5)}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.chip{padding:7px 14px;border-radius:999px;border:1px solid var(--purple);color:var(--dim);font-size:.85rem}
-.chip.on,.chip:hover{color:#120826;background:var(--cyan);border-color:var(--cyan)}
-.art{background:linear-gradient(135deg,var(--purple),var(--pink)) center/cover;display:grid;place-items:center;color:#fff}
-.row{display:grid;grid-template-columns:34px 48px 1fr 80px 44px 52px;gap:12px;align-items:center;padding:8px 10px;border-radius:12px;border:1px solid transparent;cursor:pointer}
-.row:hover{background:var(--card);border-color:rgba(185,103,255,.5)}
-.row.on{background:rgba(255,113,206,.12);border-color:var(--pink)}
-.row .art{width:48px;height:48px;border-radius:8px}
-.row .n,.row .d,.row .p{color:var(--dim);font-size:.85rem;text-align:center}
-.row .p{text-align:right}
-.tt{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.aa{font-size:.85rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row.on .tt{color:var(--pink)}
-.eq{display:none;gap:2px;align-items:flex-end;height:16px;justify-content:center}
-.eq i{width:3px;background:var(--green);animation:eq .8s infinite ease-in-out}
-.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
-@keyframes eq{0%,100%{height:4px}50%{height:16px}}
-.row.on .eq{display:flex}.row.on .num{display:none}
-.paused .eq i{animation-play-state:paused}
-.heart{color:var(--dim)}
-.heart:hover{color:var(--pink)}
-.liked svg{fill:var(--pink);stroke:var(--pink)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
-.card{padding:12px;border-radius:14px;background:var(--card);border:1px solid transparent;cursor:pointer;text-align:left}
-.card:hover{border-color:var(--cyan);transform:translateY(-3px);transition:.15s}
+button,input,select{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}
+.app{height:100%;display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 96px}
+aside{padding:22px 14px;background:rgba(10,4,24,.6);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+.logo{font-size:1.15rem;font-weight:900;letter-spacing:.16em;margin:4px 8px 20px;background:linear-gradient(90deg,var(--pink),var(--cyan));color:transparent;background-clip:text}
+.nav{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;color:var(--dim);text-align:left}
+.nav:hover,.nav.on{background:var(--card);color:var(--pink)}.nav.on{box-shadow:inset 3px 0 var(--pink)}
+.nav .sym{width:22px;text-align:center;font-size:1.15rem}
+.credit{margin-top:auto;color:var(--dim);font-size:.72rem;line-height:1.5;padding:8px}
+main{overflow:auto;padding:20px 26px 34px;min-width:0}
+.top{display:flex;gap:12px;align-items:center;margin-bottom:20px}
+.sbox{display:flex;align-items:center;gap:10px;flex:1;max-width:560px;background:var(--card);border:1px solid var(--purple);border-radius:999px;padding:0 16px}
+.sbox input{width:100%;min-width:0;background:none;border:0;outline:0;padding:12px 0;color:var(--text)}
+.iconbtn{width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:var(--card);font-size:1.1rem}
+.iconbtn:hover{border-color:var(--cyan);color:var(--cyan)}
+h2{font-size:1.05rem;letter-spacing:.13em;color:var(--cyan);margin:10px 0 14px}
+.hero{display:flex;align-items:center;gap:20px;padding:22px;border-radius:22px;margin-bottom:18px;background:linear-gradient(135deg,rgba(255,113,206,.3),rgba(1,205,254,.2));border:1px solid var(--line)}
+.art{background:linear-gradient(135deg,var(--purple),var(--pink)) center/cover;display:grid;place-items:center;color:white;flex:none}
+.hero .art{width:128px;height:128px;border-radius:16px}
+.hero small{color:var(--green);letter-spacing:.2em}.hero h1{font-size:1.6rem;margin:5px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:999px;background:linear-gradient(135deg,var(--pink),var(--purple));color:#160927;font-weight:800;margin-top:12px}
+.btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.chip{padding:7px 14px;border:1px solid var(--purple);border-radius:999px;color:var(--dim)}
+.chip.on,.chip:hover{background:var(--cyan);color:#120826;border-color:var(--cyan)}
+.row{display:grid;grid-template-columns:30px 48px minmax(0,1fr) 85px 42px 48px;gap:11px;align-items:center;padding:8px;border:1px solid transparent;border-radius:12px;cursor:pointer}
+.row:hover,.row.on{background:var(--card);border-color:var(--pink)}
+.row .art{width:48px;height:48px;border-radius:8px}.tt{font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aa{font-size:.84rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n,.plays,.duration{font-size:.8rem;color:var(--dim);text-align:center}.heart{color:var(--dim);font-size:1.15rem}.heart.liked{color:var(--pink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}
+.card{padding:12px;border-radius:14px;background:var(--card);border:1px solid transparent;text-align:left;min-width:0}
+.card:hover{border-color:var(--cyan);transform:translateY(-2px)}
 .card .art{width:100%;aspect-ratio:1;border-radius:10px;margin-bottom:10px}
-.msg{padding:40px;text-align:center;color:var(--dim)}
-.sk{height:64px;border-radius:12px;margin-bottom:8px;background:linear-gradient(90deg,var(--card),rgba(255,255,255,.12),var(--card)) 0/200% 100%;animation:sh 1.2s infinite}
-@keyframes sh{to{background-position:-200% 0}}
-.player{grid-column:1/3;display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:16px;align-items:center;padding:10px 22px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(18,8,38,.95);border-top:1px solid var(--pink);box-shadow:0 -4px 26px rgba(185,103,255,.35)}
-.now{display:flex;gap:12px;align-items:center;min-width:0}
-.now .art{width:56px;height:56px;border-radius:10px;flex:none}
-.ctl{display:flex;flex-direction:column;gap:6px;align-items:center}
-.btns{display:flex;gap:14px;align-items:center}
-.btns button{color:var(--dim);display:grid;place-items:center;padding:6px}
-.btns button:hover,.btns button.act{color:var(--green)}
-.btns button.act{filter:drop-shadow(0 0 6px var(--green))}
-.play{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff!important;box-shadow:0 0 16px var(--pink)}
-.prog{display:flex;gap:8px;align-items:center;width:100%;font-size:.75rem;color:var(--dim)}
-input[type=range]{accent-color:var(--pink);width:100%}
-.vol{display:flex;gap:8px;align-items:center;justify-content:flex-end;color:var(--dim)}
-.vol input{max-width:110px}
-.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--pink);color:#120826;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:9}
+.msg{padding:38px 15px;text-align:center;color:var(--dim)}
+.player{grid-column:1/3;display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:14px;align-items:center;padding:9px 20px calc(9px + env(safe-area-inset-bottom));background:rgba(18,8,38,.96);border-top:1px solid var(--pink);box-shadow:0 -4px 24px rgba(185,103,255,.25)}
+.now{display:flex;gap:11px;align-items:center;min-width:0}.now .art{width:54px;height:54px;border-radius:9px}
+.ctl{display:flex;flex-direction:column;align-items:center;gap:5px}.btns{display:flex;align-items:center;gap:12px}
+.btns button{padding:6px;color:var(--dim);font-size:1.05rem}.btns button.act{color:var(--green)}
+.play{width:43px;height:43px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--purple));color:#160927!important;font-size:1.2rem!important}
+.prog{display:flex;align-items:center;gap:8px;width:100%;font-size:.72rem;color:var(--dim)}
+input[type=range]{accent-color:var(--pink);min-width:0}.prog input{width:100%}
+.vol{display:flex;align-items:center;justify-content:flex-end;gap:8px;color:var(--dim)}.vol input{width:100px}
+.toast{position:fixed;left:50%;bottom:115px;transform:translateX(-50%);background:var(--pink);color:#170a25;padding:10px 16px;border-radius:30px;font-weight:800;opacity:0;pointer-events:none;transition:.2s;z-index:20}
 .toast.show{opacity:1}
+.settings-list{display:grid;gap:7px;margin-top:10px}
+.setting-card{width:100%;display:grid;grid-template-columns:58px 1fr;gap:18px;align-items:center;text-align:left;background:rgba(255,255,255,.07);padding:22px;border-radius:16px;min-height:112px}
+.setting-card:hover{background:rgba(255,255,255,.12);outline:1px solid var(--line)}
+.setting-icon{font-size:2rem;color:#c5b7d7;text-align:center}.setting-title{font-size:1.5rem;font-weight:800}.setting-sub{font-size:1rem;color:#c1b6cf;margin-top:5px}
+.back{color:var(--cyan);padding:8px 0;margin-bottom:12px}
+.panel{background:var(--card);border:1px solid var(--line);padding:18px;border-radius:16px;margin:12px 0}
+.panel h3{margin-bottom:12px}.setting-line{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}
+.setting-line:last-child{border:0}.setting-line small{display:block;color:var(--dim);margin-top:4px}
+select,.textinput{background:#21113c;border:1px solid var(--purple);border-radius:10px;padding:9px;max-width:52%;outline:0}
+input[type=color]{width:44px;height:36px;border:0;background:none}
+.switch{width:46px;height:26px;accent-color:var(--pink)}
+.flow-wrap{max-width:520px;margin:0 auto}
+.flow-card{height:min(66vh,620px);min-height:390px;border-radius:24px;overflow:hidden;position:relative;background:var(--card);border:1px solid var(--line);touch-action:pan-y}
+.flow-card .flow-art{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.62)}
+.flow-card .flow-content{position:absolute;inset:auto 0 0;padding:25px;background:linear-gradient(transparent,rgba(10,4,24,.95))}
+.flow-card h1{font-size:1.7rem}.flow-actions{display:flex;justify-content:center;gap:14px;margin:14px}
+.flow-actions button{width:52px;height:52px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:1.25rem}
+.room-code{font-size:1.7rem;letter-spacing:.15em;color:var(--green);font-weight:900}
+.status{color:var(--green);font-size:.85rem}
+body.compact .row{padding:4px 8px}body.compact .row .art{width:38px;height:38px}
+body.rounded{--radius:26px}body.rounded .card,body.rounded .row,body.rounded .setting-card{border-radius:24px}
+body.light{--bg:#eee9f7;--bg2:#ddd4ef;--text:#20132d;--dim:#665778;--card:rgba(35,12,60,.08);--line:rgba(70,30,110,.25);color-scheme:light}
+body.light .player,body.light aside{background:rgba(238,233,247,.96)}
+body.light select,body.light .textinput{background:#fff;color:#20132d}
 @media(max-width:760px){
- .app{grid-template-columns:1fr;grid-template-rows:auto 1fr 150px}
- aside{flex-direction:row;padding:8px;border:0;border-bottom:1px solid rgba(185,103,255,.3);overflow-x:auto}
- .logo,.credit{display:none}
- .nav{width:auto;white-space:nowrap;padding:9px 12px}
- .player{grid-column:1;grid-template-columns:1fr auto;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px))}
- .ctl{grid-column:1/3;grid-row:2}.vol{display:none}
- .row{grid-template-columns:30px 44px 1fr 44px}.row .p,.row .d{display:none}
- .hero{flex-direction:column;text-align:center}
- main{padding:14px}
+ .app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) 142px}
+ aside{flex-direction:row;overflow-x:auto;padding:7px;border:0;border-bottom:1px solid var(--line)}
+ .logo,.credit{display:none}.nav{white-space:nowrap;padding:9px 11px}.nav.on{box-shadow:inset 0 -3px var(--pink)}
+ main{padding:13px}.player{grid-column:1;grid-template-columns:1fr auto;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+ .ctl{grid-column:1/3;grid-row:2}.vol{display:none}.row{grid-template-columns:24px 42px minmax(0,1fr) 38px}.row .plays,.row .duration{display:none}
+ .hero{flex-direction:column;text-align:center}.hero .art{width:115px;height:115px}
+ .setting-card{grid-template-columns:44px 1fr;padding:17px;min-height:100px}.setting-title{font-size:1.22rem}.setting-sub{font-size:.9rem}
+ .flow-card{height:58vh;min-height:360px}
 }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute"><defs>
-<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></symbol>
-<symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="4" width="4.5" height="16" rx="1.2"/><rect x="14.5" y="4" width="4.5" height="16" rx="1.2"/></symbol>
-<symbol id="i-next" viewBox="0 0 24 24"><path d="M5 5v14l10-7z"/><rect x="16.5" y="5" width="2.5" height="14" rx="1"/></symbol>
-<symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 5v14L9 12z"/><rect x="5" y="5" width="2.5" height="14" rx="1"/></symbol>
-<symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
-<symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
-<symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
-<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10"/></symbol>
-<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></symbol>
-<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
-<symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4zM19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></symbol>
-<symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4zM23 9l-6 6M17 9l6 6"/></symbol>
-<symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
-<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
-<symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-7 0-3-2-5-3-7-1 1.5-2 2-3 2 0-3-1-6-4-8 0 4-4 6-4 12 0 4.2 3 8 7 8z"/></symbol>
-</defs></svg>
-
-<div class="app" id="app">
- <aside>
-  <div class="logo"><svg class="i"><use href="#i-note"/></svg>VAPOR·FM</div>
-  <button class="nav on" data-v="home"><svg class="i"><use href="#i-home"/></svg>Home</button>
-  <button class="nav" data-v="search"><svg class="i"><use href="#i-search"/></svg>Search</button>
-  <button class="nav" data-v="playlists"><svg class="i"><use href="#i-list"/></svg>Playlists</button>
-  <button class="nav" data-v="liked"><svg class="i"><use href="#i-heart"/></svg>Liked songs</button>
-  <div class="credit">Music &amp; metadata from Audius. Please credit the artists.</div>
- </aside>
- <main id="main"></main>
- <div class="player" id="player">
-  <div class="now">
-   <div class="art" id="pArt"><svg class="i"><use href="#i-note"/></svg></div>
-   <div style="min-width:0"><div class="tt" id="pT">Nothing playing</div><div class="aa" id="pA">Pick a track</div></div>
-  </div>
-  <div class="ctl">
-   <div class="btns">
-    <button id="bShuf" title="Shuffle"><svg class="i"><use href="#i-shuffle"/></svg></button>
-    <button id="bPrev" title="Previous"><svg class="i f"><use href="#i-prev"/></svg></button>
-    <button id="bPlay" class="play" title="Play / pause"><svg class="i f" id="playIc"><use href="#i-play"/></svg></button>
-    <button id="bNext" title="Next"><svg class="i f"><use href="#i-next"/></svg></button>
-    <button id="bRep" title="Repeat"><svg class="i"><use href="#i-repeat"/></svg></button>
-   </div>
-   <div class="prog"><span id="tc">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek"><span id="td">0:00</span></div>
-  </div>
-  <div class="vol"><button id="bMute" title="Mute"><svg class="i" id="volIc"><use href="#i-vol"/></svg></button><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8" aria-label="Volume"></div>
- </div>
+<div class="app">
+<aside>
+ <div class="logo">♫ VAPOR·FM</div>
+ <button class="nav on" data-view="home"><span class="sym">⌂</span>Home</button>
+ <button class="nav" data-view="search"><span class="sym">⌕</span>Search</button>
+ <button class="nav" data-view="playlists"><span class="sym">▤</span>Playlists</button>
+ <button class="nav" data-view="liked"><span class="sym">♡</span>Liked songs</button>
+ <button class="nav" data-view="flow"><span class="sym">⇵</span>Music Flow</button>
+ <button class="nav" data-view="together"><span class="sym">♧</span>Listen Together</button>
+ <button class="nav" data-view="settings"><span class="sym">⚙</span>Settings</button>
+ <div class="credit">Music &amp; metadata from Audius.<br>Support the artists you discover.</div>
+</aside>
+<main id="main"></main>
+<div class="player">
+ <div class="now"><div class="art" id="pArt">♫</div><div style="min-width:0"><div class="tt" id="pT">Nothing playing</div><div class="aa" id="pA">Pick a track</div></div></div>
+ <div class="ctl"><div class="btns">
+  <button id="bShuf" title="Shuffle">⤨</button><button id="bPrev" title="Previous">|◀</button>
+  <button id="bPlay" class="play" title="Play">▶</button><button id="bNext" title="Next">▶|</button><button id="bRep" title="Repeat">↻</button>
+ </div><div class="prog"><span id="tc">0:00</span><input id="seek" type="range" min="0" max="1000" value="0"><span id="td">0:00</span></div></div>
+ <div class="vol"><button id="bMute">🔊</button><input id="vol" type="range" min="0" max="1" step=".01" value=".8"></div>
+</div>
 </div>
 <div class="toast" id="toast"></div>
-
 <script>
-const API="https://api.audius.co/v1",APP="VAPOR_FM";
-const $=s=>document.querySelector(s);
-const ic=(n,c="")=>`<svg class="i ${c}"><use href="#i-${n}"/></svg>`;
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fmt=s=>{s=Math.max(0,s|0);return(s/60|0)+":"+String(s%60).padStart(2,"0")};
-const kfmt=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?(n/1e3).toFixed(1)+"K":String(n||0);
+const API="https://api.audius.co/v1",APP="VAPOR_FM", $=s=>document.querySelector(s);
+const genres=["","Electronic","Hip-Hop/Rap","Lo-Fi","Ambient","Pop","Rock","Jazz"];
 let liked={};try{liked=JSON.parse(localStorage.getItem("vf_liked")||"{}")}catch(e){}
-const saveLiked=()=>{try{localStorage.setItem("vf_liked",JSON.stringify(liked))}catch(e){}};
-let queue=[],idx=-1,shuffle=false,repeat=0,view="home",genre="",list=[],timer;
-const au=new Audio();au.preload="auto";au.volume=.8;
-const GENRES=["","Electronic","Hip-Hop/Rap","Lo-Fi","Ambient","Pop","Rock","Jazz"];
-
-async function api(path,p={}){
-  const u=new URL(API+path);u.searchParams.set("app_name",APP);
-  for(const k in p)if(p[k]!==""&&p[k]!=null)u.searchParams.set(k,p[k]);
-  const r=await fetch(u);if(!r.ok)throw new Error(r.status);
-  return (await r.json()).data;
-}
-const slim=t=>({id:t.id,title:t.title,artist:t.user?.name||"Unknown",art:t.artwork?.["480x480"]||t.artwork?.["150x150"]||"",dur:t.duration,plays:t.play_count,genre:t.genre});
-function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
-const artHtml=(url,cls="")=>url?`<div class="art ${cls}" style="background-image:url('${esc(url)}')"></div>`:`<div class="art ${cls}">${ic("note")}</div>`;
-
-function rows(tr){
-  list=tr;
-  if(!tr.length)return `<div class="msg">Nothing here yet.</div>`;
-  return tr.map((t,i)=>`<div class="row${queue[idx]?.id===t.id?" on":""}" data-i="${i}" data-id="${t.id}">
-   <div class="n"><span class="num">${i+1}</span><span class="eq"><i></i><i></i><i></i></span></div>
-   ${artHtml(t.art)}
-   <div style="min-width:0"><div class="tt">${esc(t.title)}</div><div class="aa">${esc(t.artist)}</div></div>
-   <div class="p">${kfmt(t.plays)} plays</div>
-   <button class="heart${liked[t.id]?" liked":""}" data-like="${i}" title="Like">${ic("heart")}</button>
-   <div class="d">${fmt(t.dur)}</div></div>`).join("");
-}
-const skel=()=>Array(8).fill('<div class="sk"></div>').join("");
-
+let view="home",genre="",curQ="",queue=[],idx=-1,list=[],shuffle=false,repeat=0,flowSongs=[],flowIndex=0,flowStartY=0,settingsPage="";
+const audio=new Audio();audio.preload="auto";audio.volume=.8;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>{n=Math.max(0,n|0);return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")};
+const kfmt=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?(n/1e3).toFixed(1)+"K":String(n||0);
+function toast(s){let t=$("#toast");t.textContent=s;t.classList.add("show");clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove("show"),2300)}
+async function api(path,params={}){let u=new URL(API+path);u.searchParams.set("app_name",APP);Object.entries(params).forEach(([k,v])=>{if(v!==""&&v!=null)u.searchParams.set(k,v)});let r=await fetch(u);if(!r.ok)throw Error(r.status);return(await r.json()).data}
+function slim(t){return{id:t.id,title:t.title,artist:t.user?.name||"Unknown artist",art:t.artwork?.["480x480"]||t.artwork?.["150x150"]||"",dur:t.duration||0,plays:t.play_count||0,genre:t.genre||""}}
+function art(url,cls=""){return `<div class="art ${cls}" ${url?`style="background-image:url('${esc(url)}')"`:""}>${url?"":"♫"}</div>`}
+function header(){return `<div class="top"><div class="sbox">⌕ <input id="q" placeholder="Search songs, artists…" value="${esc(curQ)}"></div><button class="iconbtn" id="quickSettings" title="Settings">⚙</button></div>`}
+function rows(tr){list=tr;if(!tr.length)return `<div class="msg">No songs found.</div>`;return tr.map((t,i)=>`<div class="row ${queue[idx]?.id===t.id?"on":""}" data-i="${i}" data-id="${t.id}"><div class="n">${i+1}</div>${art(t.art)}<div style="min-width:0"><div class="tt">${esc(t.title)}</div><div class="aa">${esc(t.artist)}</div></div><div class="plays">${kfmt(t.plays)} plays</div><button class="heart ${liked[t.id]?"liked":""}" data-like="${i}">${liked[t.id]?"♥":"♡"}</button><div class="duration">${fmt(t.dur)}</div></div>`).join("")}
+function bindHeader(){let q=$("#q");if(q)q.oninput=()=>{curQ=q.value.trim();clearTimeout(window.searchTimer);window.searchTimer=setTimeout(()=>{view="search";render()},450)};let b=$("#quickSettings");if(b)b.onclick=()=>{view="settings";settingsPage="";render()}}
+function setNav(){document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("on",b.dataset.view===view))}
 async function render(){
-  const m=$("#main");
-  document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
-  const top=`<div class="top"><div class="sbox">${ic("search")}<input id="q" placeholder="Search songs, artists…" value="${esc(curQ)}" autocomplete="off"></div></div>`;
-  if(view==="liked"){m.innerHTML=top+`<h2>${ic("heart")}LIKED SONGS</h2>`+rows(Object.values(liked));bindQ();return}
-  m.innerHTML=top+`<div id="body">${skel()}</div>`;bindQ();
-  const body=$("#body");
-  try{
-    if(view==="home"){
-      const d=(await api("/tracks/trending",{limit:30,time:"week",genre})).map(slim);
-      const h=d[0];
-      body.innerHTML=(h&&!genre?`<div class="hero">${artHtml(h.art)}<div><small>#1 TRENDING THIS WEEK</small><h1>${esc(h.title)}</h1><div class="aa">${esc(h.artist)}</div><button class="btn" id="heroPlay">${ic("play","f")}Play now</button></div></div>`:"")+
-        `<div class="chips">${GENRES.map(g=>`<button class="chip${g===genre?" on":""}" data-g="${esc(g)}">${g||"All"}</button>`).join("")}</div><h2>${ic("fire")}TRENDING</h2>`+rows(d);
-      const hp=$("#heroPlay");if(hp)hp.onclick=()=>play(d,0);
-    }else if(view==="search"){
-      if(!curQ){body.innerHTML=`<div class="msg">${ic("search")}<br>Type something to search the Audius catalog.</div>`;return}
-      const d=(await api("/tracks/search",{query:curQ,limit:30})).map(slim);
-      body.innerHTML=`<h2>RESULTS FOR “${esc(curQ)}”</h2>`+rows(d);
-    }else if(view==="playlists"){
-      const d=await api("/playlists/trending",{limit:18,time:"week"});
-      body.innerHTML=`<h2>${ic("list")}TRENDING PLAYLISTS</h2><div class="grid">${d.map(p=>`<button class="card" data-pl="${p.id}" data-name="${esc(p.playlist_name)}">${artHtml(p.artwork?.["480x480"]||p.artwork?.["150x150"]||"")}<div class="tt">${esc(p.playlist_name)}</div><div class="aa">${esc(p.user?.name)}</div></button>`).join("")}</div>`;
-    }
-  }catch(e){body.innerHTML=`<div class="msg">Couldn’t reach Audius. Check your connection and try again.</div>`}
+ setNav();let m=$("#main");m.innerHTML=header()+`<div id="body"><div class="msg">Loading…</div></div>`;bindHeader();let b=$("#body");
+ try{
+  if(view==="home"){
+   let d=(await api("/tracks/trending",{limit:30,time:"week",genre})).map(slim),h=d[0];
+   b.innerHTML=(h&&!genre?`<div class="hero">${art(h.art)}<div><small># TRENDING THIS WEEK</small><h1>${esc(h.title)}</h1><div class="aa">${esc(h.artist)}</div><button class="btn" id="heroPlay">▶ Play now</button></div></div>`:"")+`<div class="chips">${genres.map(g=>`<button class="chip ${g===genre?"on":""}" data-g="${esc(g)}">${g||"All"}</button>`).join("")}</div><h2>🔥 TRENDING TRACKS</h2>${rows(d)}`;
+   if($("#heroPlay"))$("#heroPlay").onclick=()=>play(d,0);
+  }else if(view==="search"){
+   if(!curQ){b.innerHTML='<div class="msg">Search the Audius music catalog above.</div>';return}
+   let d=(await api("/tracks/search",{query:curQ,limit:30})).map(slim);b.innerHTML=`<h2>SEARCH RESULTS</h2>${rows(d)}`;
+  }else if(view==="liked"){b.innerHTML=`<h2>♡ LIKED SONGS</h2>${rows(Object.values(liked))}`}
+  else if(view==="playlists"){
+   let d=await api("/playlists/trending",{limit:24,time:"week"});b.innerHTML=`<h2>▤ TRENDING PLAYLISTS</h2><div class="grid">${d.map(p=>`<button class="card" data-pl="${p.id}" data-name="${esc(p.playlist_name)}">${art(p.artwork?.["480x480"]||p.artwork?.["150x150"]||"")}<div class="tt">${esc(p.playlist_name)}</div><div class="aa">${esc(p.user?.name||"")}</div></button>`).join("")}</div>`;
+  }else if(view==="settings"){renderSettings(b)}
+  else if(view==="flow"){await renderFlow(b)}
+  else if(view==="together"){renderTogether(b)}
+ }catch(e){b.innerHTML=`<div class="msg">Could not load content. Check your internet connection and try again.</div>`}
 }
-let curQ="";
-function bindQ(){
-  const q=$("#q");if(!q)return;
-  if(view==="search"||curQ){q.focus();q.setSelectionRange(q.value.length,q.value.length)}
-  q.oninput=()=>{curQ=q.value.trim();clearTimeout(timer);timer=setTimeout(()=>{view="search";render()},450)};
-}
-async function openPlaylist(id,name){
-  const body=$("#body");body.innerHTML=skel();
-  try{
-    const d=(await api(`/playlists/${id}/tracks`)).map(slim);
-    body.innerHTML=`<button class="chip" id="back" style="display:inline-flex;gap:6px;align-items:center;margin-bottom:12px">${ic("back")}Back</button><h2>${esc(name)}</h2>`+rows(d);
-    $("#back").onclick=render;
-  }catch(e){body.innerHTML=`<div class="msg">Couldn’t load that playlist.</div>`}
-}
-
-/* player */
-function play(tr,i){queue=tr;idx=i;load()}
-function load(){
-  const t=queue[idx];if(!t)return;
-  au.src=`${API}/tracks/${t.id}/stream?app_name=${APP}`;
-  au.play().catch(()=>toast("Couldn’t stream this track"));
-  $("#pT").textContent=t.title;$("#pA").textContent=t.artist;
-  $("#pArt").outerHTML=t.art?`<div class="art" id="pArt" style="background-image:url('${esc(t.art)}')"></div>`:`<div class="art" id="pArt">${ic("note")}</div>`;
-  markRows();
-  if("mediaSession"in navigator){
-    navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,artwork:t.art?[{src:t.art,sizes:"480x480"}]:[]});
-  }
-}
-function markRows(){
-  document.querySelectorAll(".row").forEach(r=>r.classList.toggle("on",queue[idx]&&r.dataset.id===queue[idx].id));
-  $("#app").classList.toggle("paused",au.paused);
-}
-function next(auto){
-  if(!queue.length)return;
-  if(auto&&repeat===2){au.currentTime=0;au.play();return}
-  if(shuffle)idx=Math.floor(Math.random()*queue.length);
-  else if(idx+1<queue.length)idx++;
-  else if(repeat===1||!auto)idx=0;
-  else return;
-  load();
-}
-function prev(){if(au.currentTime>3){au.currentTime=0;return}idx=(idx-1+queue.length)%queue.length;load()}
-function toggle(){if(idx<0){if(list.length)play(list,0);return}au.paused?au.play():au.pause()}
-au.onplay=au.onpause=()=>{$("#playIc").innerHTML=`<use href="#i-${au.paused?"play":"pause"}"/>`;markRows()};
-au.ontimeupdate=()=>{$("#tc").textContent=fmt(au.currentTime);if(au.duration&&document.activeElement.id!=="seek")$("#seek").value=au.currentTime/au.duration*1000};
-au.onloadedmetadata=()=>$("#td").textContent=fmt(au.duration);
-au.onended=()=>next(true);
-au.onerror=()=>toast("Stream unavailable, skipping…");
-$("#bPlay").onclick=toggle;$("#bNext").onclick=()=>next(false);$("#bPrev").onclick=prev;
-$("#bShuf").onclick=e=>{shuffle=!shuffle;e.currentTarget.classList.toggle("act",shuffle)};
-$("#bRep").onclick=e=>{repeat=(repeat+1)%3;e.currentTarget.classList.toggle("act",repeat>0);toast(["Repeat off","Repeat all","Repeat one"][repeat])};
-$("#seek").oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.duration};
-$("#vol").oninput=e=>{au.volume=e.target.value;au.muted=false;volUi()};
-$("#bMute").onclick=()=>{au.muted=!au.muted;volUi()};
-function volUi(){$("#volIc").innerHTML=`<use href="#i-${au.muted||au.volume===0?"mute":"vol"}"/>`}
-if("mediaSession"in navigator){const ms=navigator.mediaSession;ms.setActionHandler("play",toggle);ms.setActionHandler("pause",toggle);ms.setActionHandler("nexttrack",()=>next(false));ms.setActionHandler("previoustrack",prev)}
-document.addEventListener("keydown",e=>{
-  if(e.target.tagName==="INPUT"&&e.target.type!=="range")return;
-  if(e.code==="Space"){e.preventDefault();toggle()}
-  if(e.code==="ArrowRight")next(false);
-  if(e.code==="ArrowLeft")prev();
-});
-
-/* clicks */
-document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{view=b.dataset.v;if(view!=="search")curQ="";render()});
-$("#main").addEventListener("click",e=>{
-  const lk=e.target.closest("[data-like]");
-  if(lk){e.stopPropagation();const t=list[+lk.dataset.like];if(liked[t.id])delete liked[t.id];else liked[t.id]=t;saveLiked();lk.classList.toggle("liked",!!liked[t.id]);if(view==="liked")render();return}
-  const r=e.target.closest(".row");if(r){play(list.slice(),+r.dataset.i);return}
-  const g=e.target.closest("[data-g]");if(g){genre=g.dataset.g;render();return}
-  const p=e.target.closest("[data-pl]");if(p)openPlaylist(p.dataset.pl,p.dataset.name);
-});
-render();
-</script>
-</body>
-</html>
+function renderSettings(b){
+ const sections=[["appearance","🎨","Appearance","Themes, colors, and UI layout"],["audio","▶","Player and audio","Playback, quality, and equalizer"],["flow","⇵","Music Flow","Vertical swipe discovery"],["together","♧","Listen Together","Sync playback with friends"]];
+ if(!settingsPage){b.innerHTML=`<h2>⚙ SETTINGS</h2><div class="settings-list">${sections.map(s=>`<button class="setting-card" data-setting="${s[0]}"><div class="setting-icon">${s[1]}</div><div><div class="setting-title">${s[2]}</div><div class="setting-sub">${s[3]}</div></div></button>`).join("")}</div>`;return}
+ const back=`<button class="back" id="settingsBack">← Settings</button>`;
+ if(settingsPage==="appearance")b.innerHTML=back+`<h2>🎨 APPEARANCE</h2>
+ <div class="panel"><h3>Theme</h3><div class="setting-line"><div>Color theme<small>Choose the look of VAPOR·FM</small></div><select id="theme"><option value="vapor">Vaporwave</option><option value="dark">Midnight dark</option><option value="light">Light</option></select></div>
+ <div class="setting-line"><div>Accent color<small>Change highlight color</small></div><input id="accent" type="color" value="${getComputedStyle(document.documentElement).getPropertyValue("--pink").trim()||"#ff71ce"}"></div></div>
+ <div class="panel"><h3>UI Layout</h3><div class="setting-line"><div>Compact song list<small>Reduce row spacing</small></div><input id="compact" class="switch" type="checkbox"></div><div class="setting-line"><div>Rounded cards<small>Use softer card corners</small></div><input id="rounded" class="switch" type="checkbox" checked></div></div>`;
+ if(settingsPage==="audio")b.innerHTML=back+`<h2>▶ PLAYER AND AUDIO</h2><div class="panel"><h3>Playback</h3>
+ <div class="setting-line"><div>Autoplay next track<small>Continue with the next song</small></div><input id="autoplay" class="switch" type="checkbox" checked></div>
+ <div class="setting-line"><div>Default volume</div><input id="defaultVol" type="range" min="0" max="1" step=".05" value="${audio.volume}"></div>
+ <div class="setting-line"><div>Streaming quality<small>Audius stream quality depends on the source</small></div><select id="quality"><option>Auto</option><option>Standard</option><option>High</option></select></div></div>
+ <div class="panel"><h3>Equalizer</h3><small style="color:var(--dim)">These controls are a preset/interface setting. Browser streaming may not allow audio processing on every Audius stream.</small><div class="setting-line"><div>Preset</div><select id="eqPreset"><option>Normal</option><option>Bass boost</option><option>Treble boost</option><option>Vocal</option><option>Electronic</option></select></div>
+ ${["Bass","Mid","Treble"].map((x,i)=>`<div class="setting-line"><div>${x}</div><input class="eqRange" type="range" min="-10" max="10" value="0" data-eq="${i}"></div>`).join("")}</div>`;
+ if(settingsPage==="flow")b.innerHTML=back+`<h2>⇵ MUSIC FLOW</h2><div class="panel"><h3>Discover settings</h3><div class="setting-line"><div>Swipe direction<small>Move up for next song, down for previous</small></div><span>Vertical</span></div><div class="setting-line"><div>Auto-play preview<small>Play the selected track in the player</small></div><input id="flowAutoplay" class="switch" type="checkbox" ${localStorage.vf_flow_auto!=="false"?"checked":""}></div><button class="btn" id="openFlow">Open Music Flow</button></div>`;
+ if(settingsPage==="together")b.innerHTML=back+`<h2>♧ LISTEN TOGETHER</h2><div class="panel"><h3>Listen with friends</h3><p class="aa">Create a local room code and share it. Real-time playback synchronization across devices requires a shared online backend, which is not configured in this standalone HTML app.</p><button class="btn" id="createRoom">Create room</button><div id="settingsRoom"></div></div>`;
+ $("#settingsBack").onclick=()=>{settingsPage="";render()};
+ if(settingsPage==="appearance"){
+  $("#theme").value=localStorage.vf_theme||"vapor";$("#compact").checked=document.body.classList.contains("compact");$("#rounded").checked=document.body.classList.contains("rounded");
+  $("#theme").onchange=e=>{document.body.classList.toggle("light",e.target.value==="light");document.body.classList.toggle("dark",e.target.value==="dark");localStorage.vf_theme=e.target.value};
+  $("#accent").oninput=e=>{document.documentElement.style.setProperty("--pink",e.target.value);localStorage.vf_accent=e.target.value};
+  $("#compact").onchange=e=>document.body.classList.toggle("compact",e.target.checked);$("#rounded").onchange=e=>document.body.classList.toggle("rounded",e.target.checked);
+ }
+ if(settingsPage==="audio"){
+  $("#defaultVol").oninput=e=>audio.volume=+e.target.value;
+  $("#eqPreset").onchange=e=>toast(e.target.value+" preset selected");
+  $("#quality").value=localStorage.vf_quality_label||"Auto";$("#quality").onchange=e=>{localStorage.vf_quality_label=e.target.value;localStorage.vf_quality=e.target.value==="Standard"?"low":"high";toast("Stream preference saved: "+e.target.value)};
+  document.querySelectorAll(".eqRange").forEach(x=>x.oninput=()=>{});
+ }
+ if(settingsPage==="flow"){
